@@ -20,7 +20,6 @@ EMAIL_FROM = os.getenv(
 )
 
 FRONTEND_URL = os.getenv(
-    "FRONTEND_URL",
     "https://bestreservs.com",
 ).rstrip("/")
 
