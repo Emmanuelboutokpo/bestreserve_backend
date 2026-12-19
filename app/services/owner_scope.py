@@ -9,7 +9,7 @@ from app.models import Category, Establishment, Reservation, User
 from app.models.enums import UserRole
 
 
-_OWNER_LODGING_CATEGORY_NAMES = frozenset(
+_OWNER_MANAGED_CATEGORY_NAMES = frozenset(
     {
         "hebergement",
         "hebergements",
@@ -21,16 +21,30 @@ _OWNER_LODGING_CATEGORY_NAMES = frozenset(
         "accommodations",
         "lodging",
         "lodgings",
+        "maison",
+        "maisons",
+        "maison a louer",
+        "maisons a louer",
+        "maison-a-louer",
+        "maisons-a-louer",
     }
 )
 
-_OWNER_LODGING_CATEGORY_SQL_NAMES = frozenset(
+_OWNER_MANAGED_CATEGORY_SQL_NAMES = frozenset(
     {
-        *_OWNER_LODGING_CATEGORY_NAMES,
+        *_OWNER_MANAGED_CATEGORY_NAMES,
         "hébergement",
         "hébergements",
         "hôtel",
         "hôtels",
+        "maison",
+        "maisons",
+        "maison à louer",
+        "maisons à louer",
+        "maison a louer",
+        "maisons a louer",
+        "maison-a-louer",
+        "maisons-a-louer",
     }
 )
 
@@ -48,6 +62,10 @@ _ADMIN_MANAGED_CATEGORY_PATTERNS = {
         "%experience%",
         "%expérience%",
     ),
+    "maison": (
+        "%maison%",
+        "%house%",
+    ),
 }
 
 
@@ -60,7 +78,16 @@ def category_type_for_name(name: str) -> str | None:
     )
     normalized = normalized.strip().casefold()
 
-    if normalized in _OWNER_LODGING_CATEGORY_NAMES:
+    if normalized in _OWNER_MANAGED_CATEGORY_NAMES:
+        if normalized in {
+            "maison",
+            "maisons",
+            "maison a louer",
+            "maisons a louer",
+            "maison-a-louer",
+            "maisons-a-louer",
+        }:
+            return "maison"
         return "hebergement"
     if any(
         keyword in normalized
@@ -76,15 +103,16 @@ def category_type_for_name(name: str) -> str | None:
 
 
 def is_owner_managed_category_name(name: str) -> bool:
-    return category_type_for_name(name) == "hebergement"
+    return category_type_for_name(name) in {"hebergement", "maison"}
 
 
 def admin_managed_establishment_ids(category_type: str | None = None):
-    category_types = (
-        (category_type,)
-        if category_type not in (None, "all")
-        else tuple(_ADMIN_MANAGED_CATEGORY_PATTERNS)
-    )
+    if category_type is None:
+        category_types = ("restaurant", "loisir")
+    elif category_type == "all":
+        category_types = tuple(_ADMIN_MANAGED_CATEGORY_PATTERNS)
+    else:
+        category_types = (category_type,)
     patterns = (
         pattern
         for kind in category_types
@@ -118,7 +146,7 @@ async def validate_owner_category(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=(
                 "Les propriétaires peuvent gérer uniquement "
-                "les établissements d'hébergement."
+                "les hébergements et les maisons à louer."
             ),
         )
 
@@ -143,8 +171,8 @@ async def validate_admin_managed_category(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=(
-                "Cette route gère uniquement les restaurants "
-                "et les lieux de loisirs."
+                "Cette route gère uniquement les restaurants, "
+                "les lieux de loisirs et les maisons à louer."
             ),
         )
     return category_type
@@ -157,7 +185,7 @@ def owner_establishment_ids(owner_id: UUID):
         .where(
             Establishment.owner_id == owner_id,
             func.lower(func.trim(Category.name)).in_(
-                _OWNER_LODGING_CATEGORY_SQL_NAMES
+                _OWNER_MANAGED_CATEGORY_SQL_NAMES
             ),
         )
     )

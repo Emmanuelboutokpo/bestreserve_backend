@@ -25,7 +25,7 @@ from app.services.owner_scope import (
 
 admin_managed_establishments_router = APIRouter(
     prefix="/admin/managed-establishments",
-    tags=["Administration - Restaurants et loisirs"],
+    tags=["Administration - Restaurants, loisirs et maisons à louer"],
     dependencies=[Depends(require_admin)],
 )
 
@@ -51,10 +51,10 @@ async def _get_managed_establishment(
 @admin_managed_establishments_router.get(
     "",
     response_model=EstablishmentPage,
-    summary="Lister les restaurants et lieux de loisirs",
+    summary="Lister les restaurants, loisirs et maisons à louer",
 )
 async def list_managed_establishments(
-    category_type: Literal["restaurant", "loisir"] | None = None,
+    category_type: Literal["restaurant", "loisir", "maison"] | None = None,
     q: str | None = Query(default=None, min_length=2, max_length=200),
     category_id: UUID | None = None,
     status_filter: EstablishmentStatus | None = Query(
@@ -84,7 +84,7 @@ async def list_managed_establishments(
     "",
     response_model=EstablishmentAdminPublic,
     status_code=status.HTTP_201_CREATED,
-    summary="Créer un restaurant ou un lieu de loisirs",
+    summary="Créer un restaurant, un lieu de loisirs ou une maison à louer",
 )
 async def create_managed_establishment(
     data: EstablishmentCreate,
@@ -145,7 +145,7 @@ async def create_managed_establishment(
 @admin_managed_establishments_router.get(
     "/{establishment_id}",
     response_model=EstablishmentAdminDetailPublic,
-    summary="Consulter un restaurant ou un lieu de loisirs",
+    summary="Consulter un restaurant, un lieu de loisirs ou une maison à louer",
 )
 async def get_managed_establishment(
     establishment_id: UUID,
@@ -166,7 +166,7 @@ async def get_managed_establishment(
 @admin_managed_establishments_router.patch(
     "/{establishment_id}",
     response_model=EstablishmentAdminPublic,
-    summary="Modifier un restaurant ou un lieu de loisirs",
+    summary="Modifier un restaurant, un lieu de loisirs ou une maison à louer",
 )
 async def update_managed_establishment(
     establishment_id: UUID,
@@ -272,7 +272,7 @@ async def update_managed_establishment_availability(
 
 @admin_managed_establishments_router.delete(
     "/{establishment_id}",
-    summary="Supprimer un restaurant ou un lieu de loisirs",
+    summary="Supprimer un restaurant, un lieu de loisirs ou une maison à louer",
 )
 async def delete_managed_establishment(
     establishment_id: UUID,

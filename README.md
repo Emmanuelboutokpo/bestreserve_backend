@@ -50,12 +50,13 @@ modifier, publier ou masquer ses établissements. Les photos, équipements
 associés et conditions de paiement se gèrent également sous cette route.
 Chaque opération est limitée aux établissements du propriétaire connecté.
 
-Les propriétaires peuvent uniquement gérer et publier des hébergements. Les
-restaurants et lieux de loisirs, ainsi que leurs données associées, relèvent
-exclusivement de l'administration. L'administration gère les catégories, lieux et référentiels globaux
+Les propriétaires peuvent gérer et publier leurs hébergements et maisons à
+louer. Les restaurants et lieux de loisirs relèvent de l'administration.
+L'administration gère les catégories, lieux et référentiels globaux
 d'équipements et de conditions de paiement. Les propriétaires peuvent gérer
-des sous-catégories uniquement sous une catégorie d'hébergement et associer les
-équipements et conditions existants à leurs propres hébergements.
+des sous-catégories sous les catégories d'hébergement et de maison à louer,
+puis associer les équipements et conditions existants à leurs propres
+établissements.
 Les opérations de création et de modification sur
 `/api/v1/admin/categories` utilisent `multipart/form-data`; le champ fichier
 facultatif `img` accepte une image JPEG, PNG ou WebP de 5 Mo maximum. Les images
@@ -63,13 +64,15 @@ sont stockées sur Cloudinary et leurs URL sont renvoyées dans les réponses de
 catégories. Un PATCH sans fichier conserve l'image existante; l'endpoint
 `DELETE /api/v1/admin/categories/{category_id}/image` la supprime.
 
-## Gestion administrative des restaurants et lieux de loisirs
+## Gestion administrative des restaurants, loisirs et maisons à louer
 
 L'administration gère ces établissements via
 `/api/v1/admin/managed-establishments`. La création et la modification
 réutilisent les schémas `EstablishmentCreate` et `EstablishmentPatch`; seules
-les catégories de restaurant et de loisirs sont acceptées sur cette route.
-Elle permet de lister, consulter, créer, modifier et supprimer ces
+les catégories restaurant, loisir et maison à louer sont acceptées sur cette
+route. Elle permet de lister, consulter, créer, modifier et supprimer ces
+établissements. La catégorie maison à louer est également disponible dans
+l'espace propriétaire, où chaque propriétaire reste limité à ses propres
 établissements. Un établissement créé par l'administration est publié
 immédiatement; le changement de statut ne dispose pas d'une route dédiée.
 Les routes d'administration existantes restent disponibles pour leurs photos,

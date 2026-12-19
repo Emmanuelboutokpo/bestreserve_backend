@@ -1105,7 +1105,7 @@ class EstablishmentService:
         offset: int = 0,
         owner_id: Optional[UUID] = None,
         managed_category: Literal[
-            "restaurant", "loisir", "all"
+            "restaurant", "loisir", "maison", "all"
         ] | None = None,
     ) -> dict[str, Any]:
         query = self._list_query(include_all_statuses=True)

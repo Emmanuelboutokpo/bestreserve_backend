@@ -93,6 +93,11 @@ def get_pricing_rates(kind: str) -> dict[str, Decimal]:
             "commission_percent": settings.COMMISSION_LOISIR_PERCENT,
             "tax_percent": settings.TAX_LOISIR_PERCENT,
         },
+        "maison": {
+            "service_fee_percent": settings.SERVICE_FEE_PERCENT,
+            "commission_percent": settings.COMMISSION_MAISON_PERCENT,
+            "tax_percent": settings.TAX_MAISON_PERCENT,
+        },
     }
 
     if kind not in rates_by_category:
@@ -129,6 +134,8 @@ def _category_name(establishment: Establishment) -> str:
 
 def _category_kind(establishment: Establishment) -> str:
     name = _category_name(establishment)
+    if any(word in name for word in ("maison-a-louer", "maisons-a-louer", "maison a louer", "maison à louer", "maisons à louer", "house for rent")):
+        return "maison"
     if any(word in name for word in ("hebergement", "hébergement", "hotel", "hôtel", "logement", "accommodation")):
         return "hebergement"
     if any(word in name for word in ("restaurant", "restauration", "food")):
@@ -292,7 +299,7 @@ def _validate_booking_period(
     kind = _category_kind(establishment)
     if start_date < date.today():
         raise _http_error(422, "La date de début ne peut pas être passée.")
-    if kind == "hebergement":
+    if kind in {"hebergement", "maison"}:
         if end_date is None:
             raise _http_error(422, "La date de départ est obligatoire pour un hébergement.")
         return kind, validate_dates(start_date, end_date)
@@ -383,6 +390,11 @@ def calculate_quote(
             "commission_percent": settings.COMMISSION_LOISIR_PERCENT,
             "tax_percent": settings.TAX_LOISIR_PERCENT,
         },
+        "maison": {
+            "service_fee_percent": settings.SERVICE_FEE_PERCENT,
+            "commission_percent": settings.COMMISSION_MAISON_PERCENT,
+            "tax_percent": settings.TAX_MAISON_PERCENT,
+        },
     }
 
     if kind not in rates_by_category:
@@ -434,6 +446,12 @@ def calculate_quote(
             "PRESTATION",
             "CRENEAU",
         },
+        "maison": {
+            "NUIT",
+            "PERSONNE_NUIT",
+            "PERSONNE",
+            "MOIS",
+        },
         "loisir": {
             "PERSONNE",
             "GROUPE",
@@ -457,9 +475,10 @@ def calculate_quote(
             "hebergement": "NUIT",
             "restaurant": "PERSONNE",
             "loisir": "PRESTATION",
+            "maison": "NUIT",
         }[kind]
 
-    if kind == "hebergement" and end_date is None:
+    if kind in {"hebergement", "maison"} and end_date is None:
         raise _http_error(
             422,
             "La date de départ est obligatoire pour un hébergement.",
@@ -742,7 +761,7 @@ def calculate_quote(
         "end_date": end_date,
         "start_time": start_time,
         "end_time": end_time,
-        "nights": days if kind == "hebergement" else None,
+        "nights": days if kind in {"hebergement", "maison"} else None,
         "quantity": quantity,
         "adults": adults,
         "children": children,
@@ -932,7 +951,7 @@ async def check_establishment_availability(
 ) -> dict:
     establishment = await get_bookable_establishment(establishment_id, session)
     kind, _ = _validate_booking_period(establishment, start_date, end_date, start_time, end_time)
-    if kind == "hebergement" and end_date is None:
+    if kind in {"hebergement", "maison"} and end_date is None:
         raise _http_error(422, "La date de départ est obligatoire pour un hébergement.")
     remaining = await check_capacity(
         establishment, start_date=start_date, end_date=end_date, quantity=quantity,

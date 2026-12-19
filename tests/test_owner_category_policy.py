@@ -12,9 +12,11 @@ from app.schemas.establishment import (
     EstablishmentStatusPatch,
 )
 from app.services.owner_scope import (
+    admin_managed_establishment_ids,
     category_type_for_name,
     is_owner_managed_category_name,
     owner_establishment_ids,
+    validate_admin_managed_category,
     validate_owner_category,
 )
 
@@ -27,9 +29,11 @@ from app.services.owner_scope import (
         "Hôtel",
         "Logement",
         "Accommodation",
+        "Maison à louer",
+        "Maisons à louer",
     ],
 )
-def test_only_lodging_categories_are_owner_managed(name):
+def test_owner_managed_category_names(name):
     assert is_owner_managed_category_name(name)
 
 
@@ -47,6 +51,7 @@ def test_restaurants_and_leisure_are_not_owner_managed(name):
         ("Activités", "loisir"),
         ("Expérience", "loisir"),
         ("Hôtel", "hebergement"),
+        ("Maison à louer", "maison"),
         ("Services", None),
     ],
 )
@@ -65,7 +70,7 @@ async def test_non_lodging_category_is_forbidden_to_owners():
     assert error.value.status_code == 403
 
 
-def test_owner_establishment_scope_filters_to_lodging_category():
+def test_owner_establishment_scope_filters_to_supported_categories():
     owner_id = uuid4()
     statement = owner_establishment_ids(owner_id)
     compiled = statement.compile()
@@ -73,6 +78,45 @@ def test_owner_establishment_scope_filters_to_lodging_category():
     assert "establishments.owner_id" in str(statement)
     assert "categories.name" in str(statement)
     assert owner_id in compiled.params.values()
+    assert any(
+        isinstance(value, (tuple, list, set, frozenset))
+        and "maison à louer" in value
+        for value in compiled.params.values()
+    )
+
+
+def test_admin_managed_house_scope_matches_rental_home_categories():
+    statement = admin_managed_establishment_ids("maison")
+    compiled = statement.compile()
+
+    assert "categories.name" in str(statement)
+    assert "%maison%" in compiled.params.values()
+
+
+@pytest.mark.anyio
+async def test_owner_can_manage_rental_home_category():
+    session = SimpleNamespace(
+        execute=AsyncMock(
+            return_value=SimpleNamespace(
+                scalar_one_or_none=lambda: "Maison à louer"
+            )
+        )
+    )
+
+    await validate_owner_category(uuid4(), session)
+
+
+@pytest.mark.anyio
+async def test_admin_can_manage_rental_home_category():
+    session = SimpleNamespace(
+        execute=AsyncMock(
+            return_value=SimpleNamespace(
+                scalar_one_or_none=lambda: "Maison à louer"
+            )
+        )
+    )
+
+    assert await validate_admin_managed_category(uuid4(), session) == "maison"
 
 
 @pytest.mark.anyio

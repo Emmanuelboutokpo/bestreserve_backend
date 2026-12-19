@@ -76,10 +76,12 @@ class Settings(BaseSettings):
     COMMISSION_HEBERGEMENT_PERCENT: Decimal = Decimal("10.0")
     COMMISSION_RESTAURANT_PERCENT: Decimal = Decimal("0.0")
     COMMISSION_LOISIR_PERCENT: Decimal = Decimal("0.0")
+    COMMISSION_MAISON_PERCENT: Decimal = Decimal("10.0")
 
     TAX_HEBERGEMENT_PERCENT: Decimal = Decimal("5.0")
     TAX_RESTAURANT_PERCENT: Decimal = Decimal("5.0")
     TAX_LOISIR_PERCENT: Decimal = Decimal("5.0")
+    TAX_MAISON_PERCENT: Decimal = Decimal("5.0")
 
 
         # =========================

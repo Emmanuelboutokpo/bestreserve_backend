@@ -16,7 +16,7 @@ def test_admin_establishment_endpoints_are_read_only():
     }
 
 
-def test_admin_manages_restaurants_and_leisure_establishments():
+def test_admin_manages_restaurants_leisure_and_rental_homes():
     paths = app.openapi()["paths"]
     managed = "/api/v1/admin/managed-establishments"
 
@@ -30,6 +30,16 @@ def test_admin_manages_restaurants_and_leisure_establishments():
     assert set(
         paths[f"{managed}/{{establishment_id}}/availability"]
     ) == {"patch"}
+    category_type_parameter = next(
+        parameter
+        for parameter in paths[managed]["get"]["parameters"]
+        if parameter["name"] == "category_type"
+    )
+    assert category_type_parameter["schema"]["anyOf"][0]["enum"] == [
+        "restaurant",
+        "loisir",
+        "maison",
+    ]
 
 
 @pytest.mark.anyio
