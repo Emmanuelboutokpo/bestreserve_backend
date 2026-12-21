@@ -92,6 +92,30 @@ def test_admin_managed_house_scope_matches_rental_home_categories():
     assert "categories.name" in str(statement)
     assert "%maison%" in compiled.params.values()
 
+    all_patterns = admin_managed_establishment_ids("all").compile().params.values()
+    flattened = {
+        pattern
+        for value in all_patterns
+        for pattern in (
+            value if isinstance(value, (tuple, list, set, frozenset)) else (value,)
+        )
+    }
+    assert "%maison%" in flattened
+
+
+def test_default_location_protection_scope_does_not_expand_to_homes():
+    patterns = admin_managed_establishment_ids().compile().params.values()
+    flattened = {
+        pattern
+        for value in patterns
+        for pattern in (
+            value if isinstance(value, (tuple, list, set, frozenset)) else (value,)
+        )
+    }
+
+    assert "%restaurant%" in flattened
+    assert "%maison%" not in flattened
+
 
 @pytest.mark.anyio
 async def test_owner_can_manage_rental_home_category():

@@ -19,9 +19,7 @@ EMAIL_FROM = os.getenv(
     "bestreservs <notifications@contact.bestreservs.com>",
 )
 
-FRONTEND_URL = os.getenv(
-    "https://bestreservs.com",
-).rstrip("/")
+FRONTEND_URL = settings.frontend_url.rstrip("/")
 
 
 # ============================================================

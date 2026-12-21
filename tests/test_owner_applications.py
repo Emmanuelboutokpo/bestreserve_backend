@@ -1,4 +1,5 @@
 from io import BytesIO
+import importlib
 from urllib.parse import urlsplit
 from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
@@ -16,6 +17,19 @@ from app.services.owners import OwnerApplicationService
 
 
 MAX_DOCUMENT_SIZE = OwnerApplicationService.MAX_DOCUMENT_SIZE
+
+
+def test_email_frontend_url_uses_required_app_setting(monkeypatch):
+    monkeypatch.setattr(
+        email_service.settings,
+        "frontend_url",
+        "https://bestreservs.com/",
+    )
+    monkeypatch.delenv("FRONTEND_URL", raising=False)
+
+    importlib.reload(email_service)
+
+    assert email_service.FRONTEND_URL == "https://bestreservs.com"
 
 
 class _Scalars:
